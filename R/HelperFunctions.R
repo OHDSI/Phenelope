@@ -15,7 +15,7 @@
 # limitations under the License.
 
 queryLlm <- function(prompt,
-                     systemPrompt = "",
+                     systemPrompt = NULL,
                      llmClient,
                      costTracker = NULL,
                      outputType = NULL) {

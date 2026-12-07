@@ -64,8 +64,7 @@ NOTE: ONLY return the proposed concepts that are CLEARLY NOT part of the specifi
 Give a JSON-structured summary for the following (DO NOT ADD ANY OTHER NON-JSON FORMATTED TEXT):
 [
   {
-    "conceptId": <proposed concept Id that is CLEARLY NOT part of the specific concept, %name%>,
-    "suggestedConcept": "<proposed concept name>",
+    "conceptName": "<proposed concept name that is CLEARLY NOT part of the specific concept, %name%>",
     "rationale": "<rationale for why it is not part of the specific concept>",
   }
 ]

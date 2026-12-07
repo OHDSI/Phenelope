@@ -1,10 +1,11 @@
 library(Phenelope)
 
-llmClientO3 <- ellmer::chat_azure_openai(
-  endpoint = keyring::key_get("genai_openai_endpoint"),
-  api_version = "2024-12-01-preview",
-  model = "o3",
-  credentials = function() keyring::key_get("genai_api_gpt4_key")
+llmClient <- ellmer::chat_azure_openai(
+  endpoint = keyring::key_get("genai_gpt5_endpoint"),
+  api_version = "2025-03-01-preview",
+  model = "gpt-6.1-sol",
+  credentials = function() keyring::key_get("genai_api_gpt5_key"),
+  echo = "none"
 )
 
 cdmDatabaseSchema <- "merative_ccae.cdm_merative_ccae_v3789"
@@ -15,8 +16,7 @@ cd <- DatabaseConnector::createConnectionDetails(
   user = "token",
   password = keyring::key_get("databricksToken")
 )
-# options(sqlRenderTempEmulationSchema = "scratch.scratch_mschuemi")
-emulationSchema = "scratch.scratch_mschuemi"
+options(sqlRenderTempEmulationSchema = "scratch.scratch_mschuemi")
 
 targetName <- "Acute liver failure"
 seedConceptId <- NULL
@@ -47,7 +47,7 @@ cacheFolder <- "cacheCigaretteSmoker"
 targetName <- "Cerebral hemorrhage"
 seedConceptId <- 376713
 targetClinicalDefinition <- "Cerebral hemorrhage is an acute or subacute pathological accumulation of blood within the brain parenchyma and/or ventricular system caused by rupture of intracerebral or intraventricular blood vessels. It encompasses both primary (e.g., hypertensive, amyloid-related) and secondary (e.g., vascular malformation, tumor, coagulopathy, hemorrhagic transformation of ischemic tissue) non-traumatic intracerebral and intraventricular bleeds that produce mass effect, tissue destruction, or neurotoxic sequelae and are typically confirmed by neuroimaging or neuropathology. The term excludes hemorrhage confined to the epidural, subdural, or subarachnoid spaces, isolated microhemorrhages or petechial hemorrhages without space-occupying effect, and hemorrhages resulting directly from penetrating or blunt head trauma. Clinically, cerebral hemorrhage is characterized by sudden focal or global neurological deficits, impaired consciousness, or signs of increased intracranial pressure, and constitutes a subtype of hemorrhagic stroke distinct from other intracranial bleeding syndromes."
-cacheFolder <- "cacheCerebralHemorrhage"
+cacheFolder <- "cacheCerebralHemorrhage6.1"
 
 targetName <- "Non-arteritic Anterior Ischemic Optic Neuropathy"
 seedConceptId <- NULL
@@ -68,11 +68,11 @@ conceptSet <- createConceptSet(
   name = targetName,
   seedConceptIds = seedConceptId,
   clinicalDefinition = targetClinicalDefinition,
-  llmClient = llmClientO3,
+  llmClient = llmClient,
   connectionDetails = cd,
   vocabDatabaseSchema = cdmDatabaseSchema,
-  tempEmulationSchema = emulationSchema,
-  cacheFolder = cacheFolder
+  cacheFolder = cacheFolder,
+  conceptAdjudicator = DefaultConceptAdjudicator$new(nForQuickScreen = 100)
 )
 writeLines(conceptSet)
 
@@ -100,7 +100,7 @@ writeLines(conceptSet)
 # Drugs
 conceptSet <- createDrugConceptSet(
   name = "Statins",
-  llmClient = llmClientO3,
+  llmClient = llmClient,
   connectionDetails = cd,
   vocabDatabaseSchema = cdmDatabaseSchema
 )

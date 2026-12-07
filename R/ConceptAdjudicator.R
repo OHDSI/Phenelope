@@ -210,14 +210,6 @@ quickScreen <- function(concepts,
                         quickScreenSystemPrompt,
                         llmClient,
                         costTracker) {
-  outputType <- ellmer::type_array(
-    ellmer::type_object(
-      conceptId = ellmer::type_integer(),
-      conceptName = ellmer::type_string(),
-      rationale = ellmer::type_string()
-    )
-  )
-
   conceptsToRemove <- list()
   start <- 1
   while (start <= nrow(concepts)) {
@@ -232,20 +224,28 @@ quickScreen <- function(concepts,
                                                   name = name,
                                                   clinicalDefinition = clinicalDefinition,
                                                   concepts = batch)
+    outputType <- ellmer::type_array(
+      ellmer::type_object(
+        conceptName = ellmer::type_enum(batch$conceptName),
+        rationale = ellmer::type_string()
+      )
+    )
     conceptsToRemove[[length(conceptsToRemove) + 1]] <- queryLlm(prompt = instantiatedPrompt,
                                                                  systemPrompt = instantiatedSystemPrompt,
                                                                  llmClient = llmClient,
                                                                  costTracker = costTracker,
-                                                                 outputType = outputType)
+                                                                 outputType = outputType) |>
+      mutate(conceptName = as.character(.data$conceptName))
     start <- end + 1
   }
   conceptsToRemove <- bind_rows(conceptsToRemove)
+
   # If LLM duplicates a concept, just pick the first one:
   conceptsToRemove <- conceptsToRemove |>
-    filter(!duplicated(.data$conceptId))
+    filter(!duplicated(.data$conceptName))
 
   results <- concepts |>
-    filter(!.data$conceptId %in% conceptsToRemove$conceptId)
+    filter(!.data$conceptName %in% conceptsToRemove$conceptName)
 
   if ("rationale" %in% colnames(concepts)) {
     concepts <- concepts |>
@@ -255,8 +255,8 @@ quickScreen <- function(concepts,
     results,
     concepts |>
       inner_join(conceptsToRemove |>
-                   select("conceptId", "rationale"),
-                 by = join_by("conceptId")) |>
+                   select("conceptName", "rationale"),
+                 by = join_by("conceptName")) |>
       mutate(rationale = paste("Quick screen:", .data$rationale),
              status = "REJECTED")
   )
@@ -271,15 +271,6 @@ adjudicate <- function(concepts,
                        systemPrompt,
                        llmClient,
                        costTracker) {
-  outputType <- ellmer::type_array(
-    ellmer::type_object(
-      conceptId = ellmer::type_integer(),
-      conceptName = ellmer::type_string(),
-      decision = ellmer::type_enum(c("KEEP", "REMOVE")),
-      rationale = ellmer::type_string()
-    )
-  )
-
   adjudicatedConcepts <- list()
   start <- 1
   while (start <= nrow(concepts)) {
@@ -294,6 +285,13 @@ adjudicate <- function(concepts,
                                                   name = name,
                                                   clinicalDefinition = clinicalDefinition,
                                                   concepts = batch)
+    outputType <- ellmer::type_array(
+      ellmer::type_object(
+        conceptName = ellmer::type_enum(values = batch$conceptName),
+        decision = ellmer::type_enum(c("KEEP", "REMOVE")),
+        rationale = ellmer::type_string()
+      )
+    )
     maxAttempts <- 5
     for (attempt in seq_len(maxAttempts)) {
       adjudicationResults <- queryLlm(prompt = instantiatedPrompt,
@@ -301,8 +299,10 @@ adjudicate <- function(concepts,
                                       llmClient = llmClient,
                                       costTracker = costTracker,
                                       outputType = outputType)
+      adjudicationResults <- adjudicationResults |>
+        mutate(conceptName = as.character(.data$conceptName))
       if (nrow(batch) == nrow(adjudicationResults) &&
-          all(sort(batch$conceptId) == sort(adjudicationResults$conceptId))) {
+          all(sort(batch$conceptName) == sort(adjudicationResults$conceptName))) {
         break
       } else {
         if (attempt == maxAttempts) {
@@ -323,8 +323,8 @@ adjudicate <- function(concepts,
   }
   concepts <- concepts |>
     inner_join(adjudicatedConcepts |>
-                 select("conceptId", "decision", "rationale"),
-               by = join_by("conceptId")) |>
+                 select("conceptName", "decision", "rationale"),
+               by = join_by("conceptName")) |>
     mutate(status = if_else(.data$decision == "KEEP", "APPROVED", "REJECTED")) |>
     select(-"decision")
 
@@ -339,9 +339,10 @@ instantiatePrompt <- function(prompt, name, clinicalDefinition, concepts) {
   } else {
     instantiatedPrompt <- gsub("%definition%", clinicalDefinition, instantiatedPrompt)
   }
-  json <- concepts |>
-    select("conceptId", "conceptName") |>
-    jsonlite::toJSON()
-  instantiatedPrompt <- gsub("%concepts%", json, instantiatedPrompt)
+  conceptNames <- paste("\n- ", concepts$conceptName, collapse = "")
+  # json <- concepts |>
+  #   select("conceptName") |>
+  #   jsonlite::toJSON()
+  instantiatedPrompt <- gsub("%concepts%", conceptNames, instantiatedPrompt)
   return(instantiatedPrompt)
 }
