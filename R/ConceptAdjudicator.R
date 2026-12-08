@@ -334,12 +334,10 @@ adjudicate <- function(concepts,
     start <- end + 1
   }
   adjudicatedConcepts <- bind_rows(adjudicatedConcepts)
-
-  concepts <- concepts |>
+  adjudicatedConcepts <- adjudicatedConcepts |>
     mutate(status = if_else(.data$decision == "KEEP", "APPROVED", "REJECTED")) |>
     select(-"decision")
-
-  return(concepts)
+  return(adjudicatedConcepts)
 }
 
 instantiatePrompt <- function(prompt, name, clinicalDefinition, concepts) {
@@ -384,5 +382,5 @@ resultsMatch <- function(results, batch, allowSubset = FALSE) {
 }
 
 normalizeString <- function(string) {
-  return(trimws(gsub("[^[:alnum:]]+", " ", string)))
+  return(trimws(substr(gsub("[^[:alnum:]]+", " ", string), 1, 25)))
 }
