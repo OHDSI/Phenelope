@@ -42,8 +42,9 @@ Specific concept: %name%
 Give a JSON-structured summary for the following (DO NOT ADD ANY OTHER NON-JSON FORMATTED TEXT):
 [
   {
-    "conceptName": "proposed concept name (conceptSetTarget from above)",
-    "decision": "Is proposed concept EITHER synonomous with OR has recognized DIRECT therapeutic and pharmacologic use as a %name%? [IMPORTANT Answer ONLY as: 'KEEP', 'REMOVE' (DO NOT REPEAT THE QUESTION IN YOUR ANSWER!)]",
-    "rationale": "Provide a rationale for your answer INCLUDING the rule above that was satisfied"
+    "rowId": <Row ID of the proposed concept>,
+    "conceptName": "<proposed concept name>",
+    "decision": "<Is proposed concept EITHER synonomous with OR has recognized DIRECT therapeutic and pharmacologic use as a %name%? [IMPORTANT Answer ONLY as: 'KEEP', 'REMOVE' (DO NOT REPEAT THE QUESTION IN YOUR ANSWER!)]>",
+    "rationale": "<Provide a rationale for your answer INCLUDING the rule above that was satisfied>"
   }
 ]

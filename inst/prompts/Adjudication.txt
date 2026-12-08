@@ -64,8 +64,9 @@ Specific concept: %name%
 Give a JSON-structured summary for the following (DO NOT ADD ANY OTHER NON-JSON FORMATTED TEXT):
 [
   {
-    "conceptName": "proposed concept name",
-    "decision": "Do the vast majority (> 95%) of instances of the proposed concept make it a part of %name%? [IMPORTANT Answer ONLY as: 'KEEP', 'REMOVE' (DO NOT REPEAT THE QUESTION IN YOUR ANSWER!)]",
-    "rationale": "Provide a rationale for your answer INCLUDING the rule above that was satisfied"
+    "rowId": <row ID of the proposed concept>,
+    "conceptName": "<proposed concept name>",
+    "decision": "<Do the vast majority (> 95%) of instances of the proposed concept make it a part of %name%? [IMPORTANT Answer ONLY as: 'KEEP', 'REMOVE' (DO NOT REPEAT THE QUESTION IN YOUR ANSWER!)]?>",
+    "rationale": "<Provide a rationale for your answer INCLUDING the rule above that was satisfied>"
   }
 ]
