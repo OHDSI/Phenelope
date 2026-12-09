@@ -64,6 +64,8 @@ createDrugConceptSet <- function(
 
   start <- Sys.time()
 
+  message("Generating drug concept set for ", name)
+
   if (!is.null(cacheFolder) && !dir.exists(cacheFolder)) {
     dir.create(cacheFolder, recursive = TRUE)
   }
