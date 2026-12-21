@@ -4,7 +4,7 @@ Classify the following concept set name: "%name%"
 
 Rules:
 1. Focus on the intended content of the concept set. For example, for "Type 2 Diabetes diagnostic procedures" the intend is PROCEDURE, whereas for "Type 2 Diabetes" it is CONDITION.
-2. Choose only from these domains: DRUG, CONDITION, PROCEDURE, MEASUREMENT, VISIT, or DEVICE.
+2. Choose only from these domains: DRUG, CONDITION, PROCEDURE, MEASUREMENT, VISIT, PROVIDER, or DEVICE.
 
 Output valid JSON only, using the following exact schema:
 {

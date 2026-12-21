@@ -38,7 +38,7 @@ getDomain <- function(name, llmClient, costTracker = NULL) {
   outputType <- ellmer::type_object(
     term = ellmer::type_string(),
     rationale = ellmer::type_string(),
-    domain = ellmer::type_enum(values = c("DRUG","CONDITION","PROCEDURE","VISIT","DEVICE", "MEASUREMENT"))
+    domain = ellmer::type_enum(values = c("DRUG","CONDITION","PROCEDURE","VISIT","DEVICE", "MEASUREMENT", "PROVIDER"))
   )
   domain <- queryLlm(prompt,
                      llmClient = llmClient,
@@ -66,7 +66,8 @@ getDomainSettings <- function(domain) {
                                               "MEASUREMENT",
                                               "VISIT",
                                               "DEVICE",
-                                              "DRUG"), add = errorMessages)
+                                              "DRUG",
+                                              "PROVIDER"), add = errorMessages)
   checkmate::reportAssertions(collection = errorMessages)
   if (domain == "CONDITION") {
     domainSettings <- list(
@@ -83,7 +84,7 @@ getDomainSettings <- function(domain) {
       domainIds = c("Measurement", "Observation"),
       phoebeExclusions = c("Ontology-parent")
     )
-  } else if (domain == "VISIT") {
+  } else if (domain == "VISIT" | domain == "PROVIDER") {
     domainSettings <- list(
       domainIds = c("Visit", "Provider", "Procedure", "Observation"),
       phoebeExclusions = c("Ontology-parent")

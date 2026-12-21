@@ -13,8 +13,9 @@ connectionDetails <- DatabaseConnector::createConnectionDetails(
   password = Sys.getenv("LOCAL_POSTGRES_PASSWORD")
 )
 vocabDatabaseSchema <- "vocab_aug2026"
-name <- "Acute liver failure"
+name <- "dental_provider_codes"
 clinicalDefinition <- "Acute liver failure is a rare but life-threatening syndrome characterized by the rapid deterioration of hepatocellular function, manifesting as significant coagulopathy and hepatic encephalopathy of any grade, developing within 28 days of the onset of jaundice or initial hepatic symptoms in an individual without evidence of pre-existing chronic liver disease or cirrhosis. The syndrome arises from a direct, primary insult to hepatocytes — including viral, toxic, drug-induced, autoimmune, metabolic, or indeterminate causes — and is conceptually distinct from liver dysfunction occurring as a secondary consequence of hemodynamic compromise (e.g., ischemic hepatitis, shock liver), systemic sepsis, or passive hepatic congestion from right-sided heart failure, all of which are explicitly excluded."
+clinicalDefinition <- ""
 
 conceptSet <- createConceptSet(
   name = name,
